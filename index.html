@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel Availability Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h2 { color: #2c3e50; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { background-color: #f4f4f4; }
+    .form-section, .dashboard { margin-bottom: 30px; }
+    button { padding: 6px 10px; margin: 2px; }
+    .calendar-header { font-size: 18px; font-weight: bold; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- Panel Member Input Form -->
+  <div class="form-section">
+    <h2>Panel Member Availability</h2>
+    <form id="availabilityForm">
+      <label>
+        Panel Member:
+        <select id="panelName" required>
+          <option value="">-- Select Name --</option>
+          <option value="Ananth">Ananth</option>
+          <option value="Anita">Anita</option>
+<option value="Ajith">Ajith</option>
+  <option value="Ashok">Ashok</option>
+          <option value="Abishek">Abishek</option>
+ <option value="Almas">Almas</option>
+ <option value="Anuj">Anuj</option>
+ <option value="Charlie">Charlie</option>
+ <option value="Divya">Divya</option>
+<option value="Deepthi">Deepthi</option>
+          <option value="Indu">Indu</option> 
+<option value="Jai">Jai</option>
+<option value="Karthik R">Karthik R</option>
+     
+ <option value="Krishna Verma">Krishna Verma</option>
+          <option value="Medha">Medha</option>
+<option value="Madhumeeta">Madhumeeta</option>
+          <option value="Mansi Patel">Mansi Patel</option>
+<option value="Mansi Busi">Mansi Busi</option>
+option value="Manideep">Manideep</option>
+<option value="Manibalan">Manibalan</option>
+<option value="Magesh">Magesh</option>
+<option value="Nisha">Nisha</option>
+          <option value="Pranshu">Pranshu</option>
+        <option value="Pratiba">Pratiba</option>
+<option value="Ravi Telu">Ravi Telu</option>
+<option value="Rohini">Rohini</option>
+ <option value="Swati">Swati</option>
+          
+          
+ 
+         
+    
+          
+ 
+          <option value="Sairam">Sairam</option>
+          <option value="Siva">Siva</option>
+ 
+        
+ <option value="Sweta">Sweta</option>
+          
+  
+
+          
+          
+
+          <option value="Vijay">Vijay</option>
+
+        </select>
+      </label>
+
+      <!-- Select Year and Month -->
+      <label>
+        Select Year:
+        <select id="yearSelect" required>
+          <option value="2026">2026</option>
+          <option value="2027">2027</option>
+        </select>
+      </label>
+      <label>
+        Select Month:
+        <select id="monthSelect" required>
+          <option value="1">Jan</option>
+<option value="2">Feb</option>
+<option value="3">Mar</option>
+<option value="4">Apr</option>
+<option value="5">May</option>
+<option value="6">Jun</option>
+<option value="7">July</option>
+<option value="8">Aug</option>
+<option value="9">Sep</option>
+<option value="10">OCt</option>
+<option value="11">Nov</option>
+<option value="12">Dec</option>
+
+        </select>
+      </label>
+
+      <!-- Dynamic Calendar Grid -->
+      <div id="calendarGrid"></div>
+
+      <button type="submit">Submit Availability</button>
+    </form>
+  </div>
+
+  <!-- Recruiter Dashboard -->
+  <div class="dashboard">
+    <h2>Recruiter Dashboard (IST)</h2>
+    <table id="dashboardTable">
+      <thead>
+        <tr>
+          <th>Panel Member</th>
+          <th>Date (IST)</th>
+          <th>Time (IST)</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const form = document.getElementById('availabilityForm');
+    const tableBody = document.querySelector('#dashboardTable tbody');
+    const calendarGrid = document.getElementById('calendarGrid');
+
+    // Full set of AEST time slots
+    const timeSlots = [
+      "08:00-09:00","09:00-10:00","10:00-11:00","11:00-12:00",
+      "12:00-13:00","13:00-14:00","14:00-15:00","15:00-16:00",
+      "16:00-17:00","17:00-18:00","18:00-19:00","19:00-20:00",
+      "20:00-21:00","21:00-22:00","22:00-23:00","23:00-00:00"
+    ];
+
+    // Render grid based on year/month selection
+    function renderGrid(year, month) {
+      const firstDay = new Date(year, month - 1, 1);
+      const lastDay = new Date(year, month, 0);
+      let html = `<div class="calendar-header">Calendar: ${firstDay.toLocaleString('default',{month:'long'})} ${year}</div>`;
+      html += `<table><thead><tr><th>Time Slot (AEST)</th>`;
+      for (let d = firstDay.getDate(); d <= lastDay.getDate(); d++) {
+        const day = new Date(year, month - 1, d);
+        const weekday = day.toLocaleString('default',{weekday:'short'});
+        html += `<th>${d} ${weekday}</th>`;
+      }
+      html += `</tr></thead><tbody>`;
+      timeSlots.forEach(slot => {
+        html += `<tr><td>${slot}</td>`;
+        const start = slot.split("-")[0]; // start time
+        for (let d = firstDay.getDate(); d <= lastDay.getDate(); d++) {
+          const dayISO = new Date(year, month - 1, d).toISOString().split("T")[0];
+          html += `<td><input type="checkbox" value="${dayISO}T${start}:00+10:00"></td>`;
+        }
+        html += `</tr>`;
+      });
+      html += `</tbody></table>`;
+      calendarGrid.innerHTML = html;
+    }
+
+    // Update grid when year/month changes
+    document.getElementById('yearSelect').addEventListener('change', e => {
+      renderGrid(e.target.value, document.getElementById('monthSelect').value);
+    });
+    document.getElementById('monthSelect').addEventListener('change', e => {
+      renderGrid(document.getElementById('yearSelect').value, e.target.value);
+    });
+
+    // Convert AEST slot to IST with AM/PM
+    function convertAESTtoIST(slotStr) {
+      const date = new Date(slotStr);
+      const dateOptions = { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata' };
+      const timeOptions = { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' };
+      return {
+        istDate: new Intl.DateTimeFormat('en-GB', dateOptions).format(date),
+        istTime: new Intl.DateTimeFormat('en-GB', timeOptions).format(date)
+      };
+    }
+
+    function addRow(name, istDate, istTime, index) {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${name}</td>
+        <td>${istDate}</td>
+        <td>${istTime}</td>
+        <td><button onclick="deleteRow(${index})">Delete</button></td>
+      `;
+      tableBody.appendChild(row);
+    }
+
+    // Load saved data on page load
+    window.onload = () => {
+      const saved = JSON.parse(localStorage.getItem('availabilityData')) || [];
+      saved.forEach((entry, index) => addRow(entry.name, entry.istDate, entry.istTime, index));
+    };
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+      const name = document.getElementById('panelName').value;
+      const checkedSlots = form.querySelectorAll('input[type="checkbox"]:checked');
+      let saved = JSON.parse(localStorage.getItem('availabilityData')) || [];
+
+      checkedSlots.forEach(slot => {
+        const { istDate, istTime } = convertAESTtoIST(slot.value);
+        saved.push({ name, istDate, istTime });
+      });
+
+      localStorage.setItem('availabilityData', JSON.stringify(saved));
+      tableBody.innerHTML = "";
+      saved.forEach((entry, index) => addRow(entry.name, entry.istDate, entry.istTime, index));
+
+      form.reset();
+      calendarGrid.innerHTML = ""; // clear grid after submission
+    });
+
+    // Delete row function
+    function deleteRow(index) {
+      let saved = JSON.parse(localStorage.getItem('availabilityData')) || [];
+      saved.splice(index, 1); // remove entry
+      localStorage.setItem('availabilityData', JSON.stringify(saved));
+      tableBody.innerHTML = "";
+      saved.forEach((entry, i) => addRow(entry.name, entry.istDate, entry.istTime, i));
+    }
+  </script>
+
+</body>
+</html>
